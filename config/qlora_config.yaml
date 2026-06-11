@@ -1,0 +1,60 @@
+# ============================================================
+# QLoRA Config - Barbershop AI
+# 2x RTX 3060 12GB (24GB VRAM total)
+# ============================================================
+
+# Modelo base
+model_name: "Qwen/Qwen2.5-4B-Instruct"
+output_dir: "./outputs/barbershop-qlora"
+max_seq_length: 2048
+
+# Quantização
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_compute_dtype: "float16"
+  bnb_4bit_use_double_quant: true
+
+# QLoRA
+lora:
+  lora_alpha: 16
+  lora_dropout: 0.05
+  r: 64
+  bias: "none"
+  task_type: "CAUSAL_LM"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+# Treino
+training:
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  num_train_epochs: 2
+  learning_rate: 2e-4
+  warmup_ratio: 0.05
+  lr_scheduler_type: "cosine"
+  weight_decay: 0.001
+  fp16: true
+  logging_steps: 10
+  save_steps: 100
+  eval_steps: 100
+  save_total_limit: 2
+  gradient_checkpointing: true
+  optim: "paged_adamw_8bit"
+
+# DeepSpeed ZeRO-2 (compartilha pesos entre GPUs)
+deepspeed:
+  stage: 2
+  offload_optimizer: false
+  offload_param: false
+  gradient_checkpointing: true
+
+# Misc
+seed: 42
+remove_unused_columns: false
